@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLICK MATH — Functions, Matrices & Differentiation</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #E10600;
+      --red-dark: #B50500;
+      --cream: #F2EFE9;
+      --black: #0C0C0E;
+      --charcoal: #151519;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      background-color: var(--black);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    .font-serif-italic {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Normal Clean Editorial Flow (No sticky bottom-to-top overlap) */
+    .flow-section {
+      position: relative;
+      width: 100%;
+    }
+
+    /* Continuous Red Spline Overlay */
+    #spline-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+      overflow: visible;
+    }
+
+    /* Matrix Brackets */
+    .matrix-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+    }
+    .matrix-box::before,
+    .matrix-box::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 7px;
+      border: 2px solid currentColor;
+    }
+    .matrix-box::before { left: 0; border-right: none; }
+    .matrix-box::after { right: 0; border-left: none; }
+
+    /* Subtle Architectural Grids */
+    .bg-grid-dark {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 38px 38px;
+    }
+    .bg-grid-light {
+      background-image: linear-gradient(to right, rgba(12,12,14,0.05) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(12,12,14,0.05) 1px, transparent 1px);
+      background-size: 38px 38px;
+    }
+
+    /* Subtle Opacity Fade Reveal (No upward slide) */
+    .reveal-card {
+      opacity: 0;
+      transition: opacity 0.65s ease-out;
+    }
+    .reveal-card.is-visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#E10600] selection:text-white">
+
+  <!-- Sticky Minimal Navigation -->
+  <header class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 py-3 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 bg-[#0C0C0E]/90 backdrop-blur-md border border-white/10 rounded-full px-4 sm:px-6 py-2.5 pointer-events-auto shadow-2xl">
+      <a href="#hero" class="flex items-center gap-2.5 text-white font-bold tracking-tight text-sm sm:text-base">
+        <span class="w-3 h-3 rounded-full bg-[#E10600] inline-block shadow-[0_0_12px_#E10600]"></span>
+        <span>MATH<span class="text-[#E10600]">.</span>CORE</span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-5 text-xs font-medium uppercase tracking-wider text-zinc-300">
+        <a href="#sec-foundations" class="hover:text-white transition-colors">Foundations</a>
+        <a href="#sec-matrices-lab" class="hover:text-white transition-colors">Matrices</a>
+        <a href="#sec-calculus-life" class="hover:text-white transition-colors">Daily Derivatives</a>
+        <a href="#sec-ai" class="hover:text-white transition-colors">01 AI</a>
+        <a href="#sec-robotics" class="hover:text-white transition-colors">02 Robotics</a>
+        <a href="#sec-autonomy" class="hover:text-white transition-colors">03 Self-Driving</a>
+        <a href="#sec-jacobian" class="hover:text-white transition-colors">04 Derivative Matrix</a>
+        <a href="#sec-lab" class="hover:text-white transition-colors">05 Solar Lab</a>
+      </nav>
+
+      <a href="#sec-lab" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#E10600] hover:bg-[#B50500] text-white transition-colors cursor-pointer">
+        Solar AI Lab →
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Page Wrapper -->
+  <div id="page-wrapper" class="relative w-full">
+
+    <!-- Continuous Scroll-Driven Red Spline + Chrome Pod -->
+    <svg id="spline-overlay" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <defs>
+        <filter id="ribbon-shadow" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.38" />
+        </filter>
+        <linearGradient id="chrome-body" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" />
+          <stop offset="35%" stop-color="#D4D4D8" />
+          <stop offset="70%" stop-color="#52525B" />
+          <stop offset="100%" stop-color="#18181B" />
+        </linearGradient>
+        <linearGradient id="chrome-core" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FF3B30" />
+          <stop offset="100%" stop-color="#8A0300" />
+        </linearGradient>
+      </defs>
+      <path id="spline-under" fill="none" stroke="rgba(12,12,14,0.42)" stroke-width="24" stroke-linecap="round" />
+      <path id="spline-main" fill="none" stroke="#E10600" stroke-width="14" stroke-linecap="round" filter="url(#ribbon-shadow)" />
+      <g id="chrome-pod" transform="translate(-100, -100)">
+        <ellipse cx="0" cy="4" rx="26" ry="15" fill="rgba(0,0,0,0.48)" />
+        <rect x="-25" y="-13" width="50" height="26" rx="13" fill="url(#chrome-body)" stroke="#FFFFFF" stroke-width="1.3" />
+        <rect x="-15" y="-6" width="18" height="12" rx="6" fill="url(#chrome-core)" />
+        <circle cx="13" cy="0" r="4" fill="#0C0C0E" stroke="#E4E4E7" stroke-width="1" />
+        <path d="M -18 -9 L 16 -9" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" stroke-linecap="round" />
+      </g>
+    </svg>
+
+    <!-- ==================== HERO SECTION (CRIMSON RED) ==================== -->
+    <section id="hero" class="flow-section min-h-screen bg-[#E10600] text-[#F2EFE9] pt-28 pb-16 px-5 sm:px-10 flex flex-col justify-between overflow-hidden">
+      <div class="max-w-7xl mx-auto w-full relative z-30">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/25 pb-5 mb-10">
+          <span class="font-mono-code text-xs uppercase tracking-[0.2em] text-white/90">
+            FIRST-YEAR ENGINEERING // MATHEMATICS &amp; MODERN TECH
+          </span>
+          <span class="font-mono-code text-xs uppercase tracking-[0.2em] text-white/90">
+            [ f(x) · Aᵢⱼ · d/dx ]
+          </span>
+        </div>
+
+        <h1 class="text-5xl sm:text-7xl lg:text-[6rem] font-bold leading-[0.94] tracking-tight uppercase mb-8">
+          FUNCTIONS.<br />
+          MATRICES.<br />
+          <span class="font-serif-italic lowercase tracking-normal font-normal text-[#0C0C0E] bg-[#F2EFE9] px-5 py-1 inline-block mt-2 rounded-2xl shadow-xl">
+            Differentiation.
+          </span>
+        </h1>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mt-10">
+          <div class="lg:col-span-7">
+            <p class="text-xl sm:text-2xl font-medium leading-snug text-white/95 max-w-2xl">
+              Connecting foundational First-Year Engineering math—its history, pioneers, and core principles—directly to Artificial Intelligence, Robotics, and Self-Driving Systems.
+            </p>
+          </div>
+          <div class="lg:col-span-5 flex flex-wrap gap-3 lg:justify-end">
+            <a href="#sec-foundations" class="px-6 py-3.5 rounded-full bg-[#0C0C0E] text-white font-semibold text-sm hover:opacity-90 transition-opacity shadow-xl">
+              Start Exploring ↓
+            </a>
+            <a href="#sec-lab" class="px-6 py-3.5 rounded-full bg-[#F2EFE9] text-[#0C0C0E] font-semibold text-sm hover:opacity-90 transition-opacity shadow-xl">
+              Jump to Solar AI Lab →
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="max-w-7xl mx-auto w-full relative z-30 mt-12 pt-6 border-t border-white/25 grid grid-cols-2 sm:grid-cols-8 gap-3 text-xs font-mono-code">
+        <div><span class="opacity-70">00</span> Foundations</div>
+        <div><span class="opacity-70">00A</span> Matrix Lab</div>
+        <div><span class="opacity-70">00B</span> Derivatives</div>
+        <div><span class="opacity-70">01</span> AI Systems</div>
+        <div><span class="opacity-70">02</span> Robotics</div>
+        <div><span class="opacity-70">03</span> Self-Driving</div>
+        <div><span class="opacity-70">04</span> Derivative Matrix</div>
+        <div><span class="opacity-70">05</span> Solar Lab</div>
+      </div>
+    </section>
+
+    <!-- ==================== 00: CORE MATH RESEARCH (WARM CREAM) ==================== -->
+    <section id="sec-foundations" class="flow-section bg-[#F2EFE9] text-[#0C0C0E] py-24 px-5 sm:px-10 bg-grid-light">
+      <div class="max-w-7xl mx-auto w-full relative z-30">
+        <div class="flex flex-wrap items-baseline justify-between border-b border-black/15 pb-3 mb-7 gap-2">
+          <span class="font-mono-code text-xs uppercase tracking-widest text-[#E10600] font-bold">00 // FOUNDATIONAL RESEARCH</span>
+          <span class="font-mono-code text-xs text-zinc-500">DEFINITION · HISTORY · APPLICATIONS · IMPORTANCE · PIONEERS</span>
+        </div>
+
+        <h2 class="text-4xl sm:text-5xl font-bold tracking-tight mb-8">
+          The Three <span class="font-serif-italic font-normal text-[#E10600]">Pillars</span>
+        </h2>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Pillar 1: Functions -->
+          <div class="reveal-card bg-white rounded-3xl p-6 border border-black/10 shadow-lg flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-[#E10600] text-white font-mono-code text-xs font-bold">f(x)</span>
+                <span class="text-xs font-mono-code text-zinc-400">01 / FUNCTIONS</span>
+              </div>
+              <h3 class="text-2xl font-bold mb-3">Functions</h3>
+              <div class="space-y-2.5 text-sm text-zinc-700 leading-relaxed">
+                <p><strong class="text-[#0C0C0E]">Definition:</strong> A deterministic rule mapping each input x to a unique output y = f(x), acting as the fundamental building block of mathematical modeling.</p>
+                <p><strong class="text-[#0C0C0E]">History:</strong> Evolved from Babylonian astronomical tables and Descartes' coordinate geometry, named by Leibniz (1673), and standardized as f(x) by Euler (1734).</p>
+                <p><strong class="text-[#0C0C0E]">Real Life:</strong> Spotify audio compression (Fourier waves), GPS routing algorithms, aerodynamic lift curves, and compound interest.</p>
+                <p><strong class="text-[#0C0C0E]">Importance:</strong> Allows engineers to simulate, predict, and guarantee system behavior before manufacturing physical hardware.</p>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#F2EFE9] border border-black/10 text-xs">
+              <div class="font-mono-code text-[10px] uppercase text-[#E10600] font-bold mb-1">FAMOUS &amp; LESSER-KNOWN</div>
+              <p class="text-zinc-800"><strong>Famous:</strong> Leonhard Euler, René Descartes. <strong>Lesser-Known:</strong> <em>Sharaf al-Din al-Tusi</em> (12th-century analysis of cubic maxima via curves) &amp; <em>Nicole Oresme</em> (14th-century graphical plotting of velocity).</p>
+            </div>
+          </div>
+
+          <!-- Pillar 2: Matrices -->
+          <div class="reveal-card bg-white rounded-3xl p-6 border border-black/10 shadow-lg flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-[#0C0C0E] text-white font-mono-code text-xs font-bold">[ Aᵢⱼ ]</span>
+                <span class="text-xs font-mono-code text-zinc-400">02 / MATRICES</span>
+              </div>
+              <h3 class="text-2xl font-bold mb-3">Matrices</h3>
+              <div class="space-y-2.5 text-sm text-zinc-700 leading-relaxed">
+                <p><strong class="text-[#0C0C0E]">Definition:</strong> A structured 2D array of numbers representing linear transformations (rotations, projections, scaling) and multi-variable systems.</p>
+                <p><strong class="text-[#0C0C0E]">History:</strong> Originated in the Han Dynasty's <em>Nine Chapters on the Mathematical Art</em> (200 BCE), named "Matrix" by Sylvester (1850), and formalized as an algebra by Cayley.</p>
+                <p><strong class="text-[#0C0C0E]">Real Life:</strong> NVIDIA RTX 3D shader pipelines, medical MRI Radon transforms, Google PageRank eigenvectors, and LLM weight tensors.</p>
+                <p><strong class="text-[#0C0C0E]">Importance:</strong> Enables modern GPUs to process millions of pixels, sensor streams, and neural parameters in parallel.</p>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#F2EFE9] border border-black/10 text-xs">
+              <div class="font-mono-code text-[10px] uppercase text-[#E10600] font-bold mb-1">FAMOUS &amp; LESSER-KNOWN</div>
+              <p class="text-zinc-800"><strong>Famous:</strong> Arthur Cayley, J.J. Sylvester, Carl Friedrich Gauss. <strong>Lesser-Known:</strong> <em>Liu Hui</em> (early Gaussian elimination), <em>Seki Takakazu</em> (1683 determinants), &amp; <em>Olga Taussky-Todd</em> (aircraft wing flutter matrix theory).</p>
+            </div>
+          </div>
+
+          <!-- Pillar 3: Differentiation -->
+          <div class="reveal-card bg-white rounded-3xl p-6 border border-black/10 shadow-lg flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-3 py-1 rounded-full bg-[#E10600] text-white font-mono-code text-xs font-bold">dy/dx</span>
+                <span class="text-xs font-mono-code text-zinc-400">03 / DIFFERENTIATION</span>
+              </div>
+              <h3 class="text-2xl font-bold mb-3">Differentiation</h3>
+              <div class="space-y-2.5 text-sm text-zinc-700 leading-relaxed">
+                <p><strong class="text-[#0C0C0E]">Definition:</strong> Measures the instantaneous rate of change—the exact tangent slope of a curve as intervals shrink toward zero.</p>
+                <p><strong class="text-[#0C0C0E]">History:</strong> Developed from Archimedes' tangent methods and Kerala school power series into modern differential calculus unified by Newton &amp; Leibniz.</p>
+                <p><strong class="text-[#0C0C0E]">Real Life:</strong> Bosch ABS slip-ratio controllers, SpaceX rocket thrust vectoring, neural backpropagation, and PID thermostats.</p>
+                <p><strong class="text-[#0C0C0E]">Importance:</strong> Finds exact minima/maxima for optimization and governs dynamic feedback control in every physical machine.</p>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#F2EFE9] border border-black/10 text-xs">
+              <div class="font-mono-code text-[10px] uppercase text-[#E10600] font-bold mb-1">FAMOUS &amp; LESSER-KNOWN</div>
+              <p class="text-zinc-800"><strong>Famous:</strong> Isaac Newton, Gottfried Leibniz. <strong>Lesser-Known:</strong> <em>Madhava of Sangamagrama</em> (14th-century infinite calculus series), <em>Pierre de Fermat</em> (adequality maxima), &amp; <em>Maria Gaetana Agnesi</em> (first woman to author a calculus textbook).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 00A: MATRICES IN REAL ENGINEERING (CRIMSON RED) ==================== -->
+    <section id="sec-matrices-lab" class="flow-section bg-[#E10600] text-[#F2EFE9] py-24 px-5 sm:px-10">
+      <div class="max-w-7xl mx-auto w-full relative z-30">
+        <div class="flex flex-wrap items-baseline justify-between border-b border-white/25 pb-3 mb-7 gap-2">
+          <span class="font-mono-code text-xs uppercase tracking-widest text-white font-bold">00A // MATRICES IN REAL-WORLD SYSTEMS</span>
+          <span class="font-mono-code text-xs text-white/85">[ A ] · [ x ] = [ b ] — LINEAR TRANSFORMATIONS, PIXEL GRIDS &amp; NETWORKS</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-8">
+          <div class="lg:col-span-5 reveal-card">
+            <h2 class="text-3xl sm:text-5xl font-bold tracking-tight leading-tight mb-4">
+              Matrices in <span class="font-serif-italic font-normal text-[#0C0C0E] bg-[#F2EFE9] px-3 py-0.5 rounded-xl inline-block">Action</span>
+            </h2>
+            <p class="text-sm sm:text-base text-white/95 leading-relaxed mb-5">
+              Whenever engineers rotate a 3D spacecraft, sharpen a satellite photograph, or solve electrical circuit currents, they multiply a vector by a matrix.
+            </p>
+            <div class="p-4 rounded-2xl bg-[#0C0C0E] text-[#F2EFE9] font-mono-code text-xs shadow-xl">
+              <div class="text-zinc-400 mb-2">2D ROTATION &amp; SCALING MATRIX</div>
+              <div class="flex items-center gap-3">
+                <span class="text-[#E10600] font-bold">M(θ) =</span>
+                <div class="matrix-box text-white">
+                  <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-right">
+                    <span id="mat-demo-00">0.87</span><span id="mat-demo-01">-0.50</span>
+                    <span id="mat-demo-10">0.50</span><span id="mat-demo-11">0.87</span>
+                  </div>
+                </div>
+                <span class="text-zinc-400">· [x, y]ᵀ</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 reveal-card">
+            <div class="bg-[#0C0C0E] rounded-3xl p-5 border border-white/15 shadow-2xl">
+              <div class="flex justify-between items-center text-xs font-mono-code text-zinc-400 mb-3">
+                <span>LIVE 3D WIREFRAME MATRIX ROTATION &amp; PROJECTION</span>
+                <span id="mat-demo-angle" class="text-[#E10600] font-bold">θ = 30° | det(M) = 1.00</span>
+              </div>
+              <div class="relative h-56 sm:h-64 w-full bg-[#151519] rounded-2xl overflow-hidden border border-white/10">
+                <canvas id="canvas-matrix-demo" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Concrete Real-World Matrix Examples -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="reveal-card bg-[#0C0C0E]/30 rounded-2xl p-5 border border-white/20">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-white">EXAMPLE 01 // IMAGE PROCESSING</span>
+              <span class="font-mono-code text-[11px] text-white/75">I_out = I_in * K</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Instagram &amp; Photoshop Edge Filters</h4>
+            <p class="text-xs text-white/90 leading-relaxed">A 4K photo is an 8-million-pixel intensity matrix. Sliding a 3×3 Sobel convolution matrix across the image instantly detects edges, blurs backgrounds, or sharpens details.</p>
+          </div>
+
+          <div class="reveal-card bg-[#0C0C0E]/30 rounded-2xl p-5 border border-white/20">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-white">EXAMPLE 02 // CIRCUIT ANALYSIS</span>
+              <span class="font-mono-code text-[11px] text-white/75">[G] · [V] = [I]</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Power Grid Nodal Voltages</h4>
+            <p class="text-xs text-white/90 leading-relaxed">Electrical engineers write Kirchhoff's current laws for thousands of substations into a conductance matrix <strong>[G]</strong> and solve <strong>[V] = [G]⁻¹[I]</strong> to prevent blackouts.</p>
+          </div>
+
+          <div class="reveal-card bg-[#0C0C0E]/30 rounded-2xl p-5 border border-white/20">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-white">EXAMPLE 03 // CRYPTOGRAPHY</span>
+              <span class="font-mono-code text-[11px] text-white/75">C = (K · P) mod 26</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Hill Cipher &amp; Error-Correcting Codes</h4>
+            <p class="text-xs text-white/90 leading-relaxed">5G towers and QR codes multiply data blocks by parity-check matrices so scratched or noisy wireless signals can be reconstructed with zero data loss.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 00B: DIFFERENTIAL CALCULUS IN DAILY LIFE (OBSIDIAN BLACK) ==================== -->
+    <section id="sec-calculus-life" class="flow-section bg-[#0C0C0E] text-[#F2EFE9] py-24 px-5 sm:px-10 bg-grid-dark">
+      <div class="max-w-7xl mx-auto w-full relative z-30">
+        <div class="flex flex-wrap items-baseline justify-between border-b border-white/15 pb-3 mb-7 gap-2">
+          <span class="font-mono-code text-xs uppercase tracking-widest text-[#E10600] font-bold">00B // DIFFERENTIAL CALCULUS IN DAILY LIFE</span>
+          <span class="font-mono-code text-xs text-zinc-400">IF y = f(x), THEN dy/dx = f'(x) — MEASURING INSTANTANEOUS CHANGE</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mb-8">
+          <div class="lg:col-span-5 reveal-card">
+            <h2 class="text-3xl sm:text-5xl font-bold tracking-tight leading-tight mb-3">
+              Differentiation in <span class="font-serif-italic font-normal text-[#E10600]">Daily Life</span>
+            </h2>
+            <p class="text-sm sm:text-base text-zinc-300 leading-relaxed mb-4">
+              Differential calculus measures how one quantity changes with respect to another. From car speedometers and bridges to maximizing profit, it all starts with a derivative.
+            </p>
+            <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 font-mono-code text-xs text-[#E10600] font-bold">
+              dy/dx = f'(x) &nbsp;·&nbsp; v(t) = ds/dt &nbsp;·&nbsp; dP/dx = 0
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 reveal-card">
+            <div class="bg-[#151519] rounded-3xl p-4 border border-white/10 shadow-2xl">
+              <div class="flex justify-between items-center text-xs font-mono-code text-zinc-400 mb-2">
+                <span>LIVE TANGENT LINE &amp; INSTANTANEOUS RATE (AUTO)</span>
+                <span id="calc-live-readout" class="text-[#E10600] font-bold">dy/dx = 0.00</span>
+              </div>
+              <div class="relative h-48 sm:h-52 w-full bg-[#08080A] rounded-2xl overflow-hidden border border-white/10">
+                <canvas id="canvas-calc-life" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Real-World Applications Grid with Concrete Formulas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="reveal-card bg-white/5 rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">01 // PHYSICS &amp; MOTION</span>
+              <span class="font-mono-code text-[11px] text-zinc-400">v(t) = ds/dt</span>
+            </div>
+            <h3 class="text-base font-bold mb-1.5">Speedometers &amp; G-Force</h3>
+            <p class="text-xs text-zinc-300 leading-relaxed">Wheel-speed sensors differentiate distance s(t) to display live velocity v = ds/dt, and differentiate again (a = d²s/dt²) to trigger airbags during sudden deceleration.</p>
+          </div>
+
+          <div class="reveal-card bg-white/5 rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">02 // CIVIL ENGINEERING</span>
+              <span class="font-mono-code text-[11px] text-zinc-400">dM/dx = V(x)</span>
+            </div>
+            <h3 class="text-base font-bold mb-1.5">Bridge Shear &amp; Beam Load</h3>
+            <p class="text-xs text-zinc-300 leading-relaxed">Structural engineers differentiate bending moment M(x) along suspension cables and steel beams to locate maximum shear stress and minimize material weight.</p>
+          </div>
+
+          <div class="reveal-card bg-white/5 rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">03 // ECONOMICS &amp; PRICING</span>
+              <span class="font-mono-code text-[11px] text-zinc-400">MR = MC</span>
+            </div>
+            <h3 class="text-base font-bold mb-1.5">Airline Dynamic Pricing</h3>
+            <p class="text-xs text-zinc-300 leading-relaxed">Profit P(x) = R(x) − C(x) peaks where dP/dx = 0 (marginal revenue equals marginal cost)—used by airlines and ride-share apps to balance supply and demand.</p>
+          </div>
+
+          <div class="reveal-card bg-white/5 rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">04 // PHARMACOKINETICS</span>
+              <span class="font-mono-code text-[11px] text-zinc-400">dC/dt = -kC</span>
+            </div>
+            <h3 class="text-base font-bold mb-1.5">Medicine Dosing Curves</h3>
+            <p class="text-xs text-zinc-300 leading-relaxed">Doctors model drug absorption and clearance rate dC/dt in the bloodstream to schedule exact pill intervals that stay safe yet effective.</p>
+          </div>
+
+          <div class="reveal-card bg-white/5 rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">05 // RENEWABLE ENERGY</span>
+              <span class="font-mono-code text-[11px] text-zinc-400">dP/dV = 0</span>
+            </div>
+            <h3 class="text-base font-bold mb-1.5">Solar MPPT Charge Controllers</h3>
+            <p class="text-xs text-zinc-300 leading-relaxed">Every rooftop solar inverter runs Maximum Power Point Tracking—constantly adjusting voltage until dP/dV = 0 to harvest peak wattage under passing clouds.</p>
+          </div>
+
+          <div class="reveal-card bg-white/5 rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">06 // NAVIGATION &amp; GPS</span>
+              <span class="font-mono-code text-[11px] text-zinc-400">dT/dx = 0</span>
+            </div>
+            <h3 class="text-base font-bold mb-1.5">Fastest-Route ETA Engines</h3>
+            <p class="text-xs text-zinc-300 leading-relaxed">Google Maps and Waze minimize total travel time T across road segments by solving where the rate of traffic delay change favors a detour.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 01: ARTIFICIAL INTELLIGENCE (WARM CREAM) ==================== -->
+    <section id="sec-ai" class="flow-section bg-[#F2EFE9] text-[#0C0C0E] py-24 px-5 sm:px-10 bg-grid-light">
+      <div class="max-w-7xl mx-auto w-full relative z-30">
+        <div class="flex flex-wrap items-baseline justify-between border-b border-black/15 pb-4 mb-8 gap-2">
+          <span class="font-mono-code text-xs uppercase tracking-widest text-[#E10600] font-bold">01 / 05 — ARTIFICIAL INTELLIGENCE</span>
+          <span class="font-mono-code text-xs text-zinc-600">REAL-WORLD SYSTEMS: TRANSFORMERS · COMPUTER VISION · MEDICAL AI</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-10">
+          <div class="lg:col-span-5 reveal-card">
+            <h2 class="text-4xl sm:text-6xl font-bold tracking-tight leading-none mb-5">
+              Artificial <span class="font-serif-italic font-normal text-[#E10600]">Intelligence</span>
+            </h2>
+            <p class="text-base sm:text-lg text-zinc-700 mb-6 leading-relaxed">
+              Every neural network learns by multiplying input data matrices by weight matrices, passing them through nonlinear functions, and using derivatives (backpropagation) to shrink prediction error.
+            </p>
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-white border border-black/10 shadow-sm">
+                <div class="text-xs font-mono-code text-[#E10600] font-bold mb-1">MATRICES — TENSOR MULTIPLICATION</div>
+                <p class="text-sm text-zinc-700">Images (RGB grids) and token embeddings are stored as matrices <strong>X</strong> and multiplied by learned weight matrices <strong>W</strong> on GPU tensor cores.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-black/10 shadow-sm">
+                <div class="text-xs font-mono-code text-[#E10600] font-bold mb-1">FUNCTIONS — ACTIVATION &amp; LOSS</div>
+                <p class="text-sm text-zinc-700">Non-linear functions like <strong>ReLU(x) = max(0, x)</strong> and <strong>Softmax</strong> turn raw scores into probabilities, while Cross-Entropy Loss measures mistakes.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white border border-black/10 shadow-sm">
+                <div class="text-xs font-mono-code text-[#E10600] font-bold mb-1">DIFFERENTIATION — GRADIENT DESCENT</div>
+                <p class="text-sm text-zinc-700">The Chain Rule computes the derivative <strong>dL/dW</strong> across layers, updating weights via <strong>W ← W − η(dL/dW)</strong>.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 reveal-card">
+            <div class="bg-[#0C0C0E] text-[#F2EFE9] rounded-3xl p-6 border border-black/15 shadow-2xl">
+              <div class="flex justify-between items-center text-xs font-mono-code text-zinc-400 mb-3">
+                <span>AUTO-RUNNING NEURAL NETWORK &amp; LOSS DESCENT</span>
+                <span id="ai-live-readout" class="text-[#E10600] font-bold">w = 0.40 | Loss = 2.56</span>
+              </div>
+              <div class="relative h-72 sm:h-80 w-full bg-[#151519] rounded-2xl overflow-hidden border border-white/10">
+                <canvas id="canvas-ai" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 High-Quality Real-World AI Examples -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="reveal-card bg-white rounded-2xl p-5 border border-black/10 shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">REAL CASE 01 // LLMs</span>
+              <span class="font-mono-code text-[11px] text-zinc-500">Softmax(QKᵀ/√d)V</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">ChatGPT &amp; Transformer Attention</h4>
+            <p class="text-xs text-zinc-700 leading-relaxed">Words become vector rows in Query (<strong>Q</strong>), Key (<strong>K</strong>), and Value (<strong>V</strong>) matrices. Matrix multiplication <strong>QKᵀ</strong> scores word relationships, while Softmax normalizes attention weights.</p>
+          </div>
+
+          <div class="reveal-card bg-white rounded-2xl p-5 border border-black/10 shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">REAL CASE 02 // BIOMETRICS</span>
+              <span class="font-mono-code text-[11px] text-zinc-500">cos(θ) = (A·B)/(‖A‖‖B‖)</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Apple Face ID Depth Matching</h4>
+            <p class="text-xs text-zinc-700 leading-relaxed">30,000 infrared dots form a 3D depth matrix mapped by a Convolutional Neural Network into a 128-number embedding vector, verified via cosine similarity functions.</p>
+          </div>
+
+          <div class="reveal-card bg-white rounded-2xl p-5 border border-black/10 shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">REAL CASE 03 // HEALTHCARE</span>
+              <span class="font-mono-code text-[11px] text-zinc-500">dL/dKᵢⱼ</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Radiology Tumor Detection</h4>
+            <p class="text-xs text-zinc-700 leading-relaxed">CT scan voxel matrices pass through 3×3 convolutional filter matrices; differentiation tunes each filter weight via <strong>dL/dKᵢⱼ</strong> to highlight early-stage lung nodules.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02: ROBOTICS (CRIMSON RED) ==================== -->
+    <section id="sec-robotics" class="flow-section bg-[#E10600] text-[#F2EFE9] py-24 px-5 sm:px-10">
+      <div class="max-w-7xl mx-auto w-full relative z-30">
+        <div class="flex flex-wrap items-baseline justify-between border-b border-white/25 pb-4 mb-8 gap-2">
+          <span class="font-mono-code text-xs uppercase tracking-widest text-white font-bold">02 / 05 — ROBOTICS</span>
+          <span class="font-mono-code text-xs text-white/85">REAL-WORLD SYSTEMS: DA VINCI SURGERY · SPOT QUADRUPED · KUKA ARMS</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-10">
+          <div class="lg:col-span-7 order-2 lg:order-1 reveal-card">
+            <div class="bg-[#0C0C0E] text-[#F2EFE9] rounded-3xl p-6 shadow-2xl">
+              <div class="flex justify-between items-center text-xs font-mono-code text-zinc-400 mb-3">
+                <span>INDUSTRIAL 2-LINK KINEMATIC ARM (AUTO)</span>
+                <span id="rob-live-readout" class="text-[#E10600] font-bold">θ₁=45° | (x,y)=(53,152)</span>
+              </div>
+              <div class="relative h-64 sm:h-72 w-full bg-[#151519] rounded-2xl overflow-hidden border border-white/10 mb-4">
+                <canvas id="canvas-robotics" class="w-full h-full block"></canvas>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-3 rounded-2xl bg-white/5 border border-white/10 font-mono-code text-xs">
+                <div class="flex items-center gap-3">
+                  <span class="text-zinc-400">R(θ₁) =</span>
+                  <div class="matrix-box text-white">
+                    <div class="grid grid-cols-2 gap-x-4 gap-y-0.5 text-right">
+                      <span id="mat-r00">0.71</span><span id="mat-r01">-0.71</span>
+                      <span id="mat-r10">0.71</span><span id="mat-r11">0.71</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-zinc-400">End-Effector Velocity |v|</div>
+                  <div id="rob-vel-val" class="text-sm font-bold text-emerald-400">142.5 mm/s</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 order-1 lg:order-2 reveal-card">
+            <h2 class="text-4xl sm:text-6xl font-bold tracking-tight leading-none mb-5">
+              <span class="font-serif-italic font-normal text-[#0C0C0E] bg-[#F2EFE9] px-4 py-0.5 rounded-xl inline-block">Robotics</span>
+              <span class="block mt-2">&amp; Motion</span>
+            </h2>
+            <p class="text-base sm:text-lg text-white/95 mb-6 leading-relaxed">
+              Surgical and factory robots calculate exact joint angles using rotation matrices, trigonometric functions, and time derivatives for smooth, collision-free precision.
+            </p>
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-[#0C0C0E]/25 border border-white/20">
+                <div class="text-xs font-mono-code text-[#0C0C0E] bg-[#F2EFE9] inline-block px-2 py-0.5 rounded font-bold mb-1">MATRICES — HOMOGENEOUS TRANSFORMS</div>
+                <p class="text-sm text-white/95">4×4 Denavit-Hartenberg matrices chain rotations and translations from shoulder to gripper.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#0C0C0E]/25 border border-white/20">
+                <div class="text-xs font-mono-code text-[#0C0C0E] bg-[#F2EFE9] inline-block px-2 py-0.5 rounded font-bold mb-1">FUNCTIONS — FORWARD KINEMATICS</div>
+                <p class="text-sm text-white/95">Trigonometric functions <strong>x = L₁cos(θ₁) + L₂cos(θ₁+θ₂)</strong> map motor angles to exact 3D space coordinates.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-[#0C0C0E]/25 border border-white/20">
+                <div class="text-xs font-mono-code text-[#0C0C0E] bg-[#F2EFE9] inline-block px-2 py-0.5 rounded font-bold mb-1">DIFFERENTIATION — PID &amp; TORQUE</div>
+                <p class="text-sm text-white/95">Derivatives of joint error (<strong>de/dt</strong>) damp vibrations and compute motor torque via Euler-Lagrange dynamics.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 High-Quality Real-World Robotics Examples -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="reveal-card bg-[#0C0C0E]/30 rounded-2xl p-5 border border-white/20">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-white">REAL CASE 01 // SURGERY</span>
+              <span class="font-mono-code text-[11px] text-white/75">T_base→tip</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">da Vinci Surgical Robot</h4>
+            <p class="text-xs text-white/90 leading-relaxed">Scales a surgeon's hand movements 5:1 using 4×4 transformation matrices while differentiating wrist velocity to filter out natural human hand tremors.</p>
+          </div>
+
+          <div class="reveal-card bg-[#0C0C0E]/30 rounded-2xl p-5 border border-white/20">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-white">REAL CASE 02 // LEGGED LOCOMOTION</span>
+              <span class="font-mono-code text-[11px] text-white/75">τ = M(q)q̈ + C(q,q̇)</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Boston Dynamics Spot Balance</h4>
+            <p class="text-xs text-white/90 leading-relaxed">Inertial mass matrices and real-time angular velocity derivatives (<strong>dθ/dt</strong>) adjust 12 leg actuators 1,000 times per second to recover from slips on stairs.</p>
+          </div>
+
+          <div class="reveal-card bg-[#0C0C0E]/30 rounded-2xl p-5 border border-white/20">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-white">REAL CASE 03 // AEROSPACE</span>
+              <span class="font-mono-code text-[11px] text-white/75">u(t) = Kp·e + Kd(de/dt)</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Quadcopter Drone Stabilization</h4>
+            <p class="text-xs text-white/90 leading-relaxed">3D rotation matrices convert gyroscope tilt into motor thrust ratios, while derivative control (<strong>Kd·de/dt</strong>) prevents overshoot during gusty wind.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 03: SELF-DRIVING & LIDAR (OBSIDIAN BLACK) ==================== -->
+    <section id="sec-autonomy" class="flow-section bg-[#0C0C0E] text-[#F2EFE9] py-24 px-5 sm:px-10 bg-grid-dark">
+      <div class="max-w-7xl mx-auto w-full relative z-30">
+        <div class="flex flex-wrap items-baseline justify-between border-b border-white/15 pb-4 mb-8 gap-2">
+          <span class="font-mono-code text-xs uppercase tracking-widest text-[#E10600] font-bold">03 / 05 — AUTONOMOUS VEHICLES</span>
+          <span class="font-mono-code text-xs text-zinc-400">REAL-WORLD SYSTEMS: WAYMO DRIVER · TESLA OCCUPANCY · KALMAN FILTERS</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-10">
+          <div class="lg:col-span-5 reveal-card">
+            <h2 class="text-4xl sm:text-6xl font-bold tracking-tight leading-none mb-5">
+              Self-Driving <span class="font-serif-italic font-normal text-[#E10600] block mt-1">&amp; LiDAR</span>
+            </h2>
+            <p class="text-base sm:text-lg text-zinc-300 mb-6 leading-relaxed">
+              Autonomous cars perceive 3D traffic with LiDAR point-cloud matrices, plan smooth lane-change curves with functions, and control braking &amp; steering via curvature derivatives.
+            </p>
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-xs font-mono-code text-[#E10600] font-bold mb-1">MATRICES — POINT CLOUD &amp; KALMAN FUSION</div>
+                <p class="text-sm text-zinc-300">Hundreds of thousands of LiDAR laser returns form N×3 coordinate matrices fused with radar via Kalman covariance matrices.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-xs font-mono-code text-[#E10600] font-bold mb-1">FUNCTIONS — CUBIC SPLINE TRAJECTORIES</div>
+                <p class="text-sm text-zinc-300">Piecewise polynomial functions <strong>y(x) = ax³ + bx² + cx + d</strong> generate jerk-free lane-change paths.</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-xs font-mono-code text-[#E10600] font-bold mb-1">DIFFERENTIATION — CURVATURE &amp; BRAKING</div>
+                <p class="text-sm text-zinc-300">First and second derivatives (<strong>y', y''</strong>) compute exact steering angle and Time-to-Collision (<strong>TTC = −d / (dd/dt)</strong>).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 reveal-card">
+            <div class="bg-[#151519] rounded-3xl p-6 border border-white/10 shadow-2xl">
+              <div class="flex justify-between items-center text-xs font-mono-code text-zinc-400 mb-3">
+                <span>LIDAR SCAN &amp; SPLINE PATH PLANNING (AUTO)</span>
+                <span id="auto-live-readout" class="text-emerald-400 font-bold">v = 72 km/h | CLEAR</span>
+              </div>
+              <div class="relative h-72 sm:h-80 w-full bg-[#08080A] rounded-2xl overflow-hidden border border-white/10">
+                <canvas id="canvas-autonomy" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 High-Quality Real-World Autonomy Examples -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="reveal-card bg-white/5 rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">REAL CASE 01 // PERCEPTION</span>
+              <span class="font-mono-code text-[11px] text-zinc-400">P_world = R·P_lidar + t</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Waymo 360° LiDAR Calibration</h4>
+            <p class="text-xs text-zinc-300 leading-relaxed">Extrinsic rotation-translation matrices align rooftop LiDAR scans with bumper radars and cameras in real time so pedestrians never ghost or drift.</p>
+          </div>
+
+          <div class="reveal-card bg-white/5 rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">REAL CASE 02 // STEERING</span>
+              <span class="font-mono-code text-[11px] text-zinc-400">κ = |y''| / (1 + y'²)^(3/2)</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Highway Curve Speed &amp; Steering</h4>
+            <p class="text-xs text-zinc-300 leading-relaxed">By differentiating the lane centerline function <strong>y(x)</strong> twice, the steering controller computes road curvature <strong>κ</strong> and caps lateral acceleration before entering sharp turns.</p>
+          </div>
+
+          <div class="reveal-card bg-white/5 rounded-2xl p-5 border border-white/10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">REAL CASE 03 // SAFETY</span>
+              <span class="font-mono-code text-[11px] text-zinc-400">TTC = -Δx / (dΔx/dt)</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Automatic Emergency Braking (AEB)</h4>
+            <p class="text-xs text-zinc-300 leading-relaxed">Radar measures closing distance <strong>Δx</strong> and differentiates it to obtain relative approach speed, triggering maximum hydraulic brake pressure when TTC drops below 1.5s.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04: JACOBIAN MATRIX (WARM CREAM) ==================== -->
+    <section id="sec-jacobian" class="flow-section bg-[#F2EFE9] text-[#0C0C0E] py-24 px-5 sm:px-10 bg-grid-light">
+      <div class="max-w-7xl mx-auto w-full relative z-30">
+        <div class="flex flex-wrap items-baseline justify-between border-b border-black/15 pb-4 mb-8 gap-2">
+          <span class="font-mono-code text-xs uppercase tracking-widest text-[#E10600] font-bold">04 / 05 — THE UNIFYING BRIDGE</span>
+          <span class="font-mono-code text-xs text-zinc-600">REAL-WORLD SYSTEMS: INVERSE KINEMATICS · GPS EKF · 3D TEXTURE MAPPING</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-10">
+          <div class="lg:col-span-5 reveal-card">
+            <h2 class="text-4xl sm:text-6xl font-bold tracking-tight leading-none mb-5">
+              The <span class="font-serif-italic font-normal text-[#E10600]">Jacobian</span> Matrix
+            </h2>
+            <p class="text-base sm:text-lg text-zinc-700 mb-6 leading-relaxed">
+              The ultimate synthesis of First-Year Math: take a vector of multivariable <strong>Functions</strong>, compute every directional <strong>Derivative</strong> (<strong>df/dx</strong> and <strong>df/dy</strong>), and assemble them into a single <strong>Matrix</strong> that describes how local space stretches and rotates.
+            </p>
+
+            <div class="p-5 rounded-2xl bg-[#0C0C0E] text-[#F2EFE9] font-mono-code text-xs sm:text-sm shadow-xl">
+              <div class="text-zinc-400 mb-2">f(x, y) = [ x² − y², 2xy ]ᵀ &nbsp;→&nbsp; [ df/dx &nbsp; df/dy ]</div>
+              <div class="flex items-center gap-3">
+                <span class="text-[#E10600] font-bold">J(x, y) =</span>
+                <div class="matrix-box text-white">
+                  <div class="grid grid-cols-2 gap-x-5 gap-y-1.5 text-center">
+                    <span id="jac-m00">2x</span><span id="jac-m01">-2y</span>
+                    <span id="jac-m10">2y</span><span id="jac-m11">2x</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 reveal-card">
+            <div class="bg-[#0C0C0E] text-[#F2EFE9] rounded-3xl p-6 border border-black/15 shadow-2xl">
+              <div class="flex justify-between items-center text-xs font-mono-code text-zinc-400 mb-3">
+                <span>LIVE NON-LINEAR GRID DEFORMATION (AUTO)</span>
+                <span id="jac-live-readout" class="text-[#E10600] font-bold">det(J) = 4.00×</span>
+              </div>
+              <div class="relative h-72 sm:h-80 w-full bg-[#151519] rounded-2xl overflow-hidden border border-white/10">
+                <canvas id="canvas-jacobian" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 High-Quality Real-World Jacobian Examples -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="reveal-card bg-white rounded-2xl p-5 border border-black/10 shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">REAL CASE 01 // ROBOT ARMS</span>
+              <span class="font-mono-code text-[11px] text-zinc-500">θ̇ = J⁻¹(θ) · v</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Inverse Kinematics Velocity Control</h4>
+            <p class="text-xs text-zinc-700 leading-relaxed">When a factory welder must move in a straight line <strong>v</strong>, the robot inverts the Jacobian matrix <strong>J⁻¹</strong> to solve exact motor speeds <strong>θ̇</strong>, avoiding singularities where <strong>det(J) = 0</strong>.</p>
+          </div>
+
+          <div class="reveal-card bg-white rounded-2xl p-5 border border-black/10 shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">REAL CASE 02 // DRONE GPS</span>
+              <span class="font-mono-code text-[11px] text-zinc-500">P_k|k-1 = F·P·Fᵀ + Q</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Extended Kalman Filter (EKF)</h4>
+            <p class="text-xs text-zinc-700 leading-relaxed">Phones and drones linearize curved GPS/IMU motion equations at every millisecond using the derivative matrix <strong>F = df/dx</strong> to pinpoint location within centimeters.</p>
+          </div>
+
+          <div class="reveal-card bg-white rounded-2xl p-5 border border-black/10 shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono-code text-[11px] font-bold text-[#E10600]">REAL CASE 03 // GRAPHICS</span>
+              <span class="font-mono-code text-[11px] text-zinc-500">dA = |det(J)| du dv</span>
+            </div>
+            <h4 class="font-bold text-base mb-1.5">Unreal Engine 5 UV &amp; Mipmapping</h4>
+            <p class="text-xs text-zinc-700 leading-relaxed">GPUs compute the screen-space derivative matrix of texture coordinates <strong>(du/dx, dv/dy)</strong> per pixel to select crisp texture resolutions without shimmering aliasing.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05: PRACTICAL SOLAR AI LAB (OBSIDIAN BLACK) ==================== -->
+    <section id="sec-lab" class="flow-section bg-[#0C0C0E] text-[#F2EFE9] py-24 px-5 sm:px-10 bg-grid-dark">
+      <div class="max-w-7xl mx-auto w-full relative z-30">
+        <div class="flex flex-wrap items-baseline justify-between border-b border-white/15 pb-4 mb-8 gap-2">
+          <span class="font-mono-code text-xs uppercase tracking-widest text-[#E10600] font-bold">05 / 05 — PRACTICAL AI EXAMPLE</span>
+          <span class="font-mono-code text-xs text-zinc-400">TASK: PREDICTING SOLAR PANEL OUTPUT (P = w · S)</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-5 reveal-card">
+            <h2 class="text-4xl sm:text-6xl font-bold tracking-tight leading-none mb-5">
+              Solar Power <span class="font-serif-italic font-normal text-[#E10600]">Predictor</span>
+            </h2>
+            <p class="text-base text-zinc-300 mb-5 leading-relaxed">
+              A smart-grid AI model learning how sunlight intensity S (kW/m²) maps to panel power P = 3S (starting from guess w = 0.2). It uses Matrices for sensor readings, Functions for MSE loss, and Differentiation (<strong>dL/dw</strong>) to converge to w = 3.0.
+            </p>
+
+            <div class="bg-[#151519] rounded-2xl p-5 border border-white/10 mb-5 font-mono-code text-xs">
+              <div class="flex justify-between text-zinc-400 pb-2 mb-2 border-b border-white/10">
+                <span>Sunlight S</span><span>Target P</span><span>Pred P̂=wS</span><span>Error</span>
+              </div>
+              <div id="lab-matrix-rows" class="space-y-2 text-sm"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center font-mono-code">
+              <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-[10px] text-zinc-400">EPOCH</div>
+                <div id="lab-epoch-val" class="text-xl font-bold text-white">0</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-[10px] text-zinc-400">EFFICIENCY (w → 3)</div>
+                <div id="lab-w-val" class="text-xl font-bold text-[#E10600]">0.200</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                <div class="text-[10px] text-zinc-400">MSE LOSS</div>
+                <div id="lab-mse-val" class="text-xl font-bold text-emerald-400">146.5</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 reveal-card">
+            <div class="bg-[#151519] rounded-3xl p-6 border border-white/10 shadow-2xl">
+              <div class="flex justify-between items-center text-xs font-mono-code text-zinc-400 mb-3">
+                <span>AUTO-CONVERGING SOLAR MODEL (P = w · S)</span>
+                <span id="lab-status" class="text-emerald-400 font-bold">● TRAINING</span>
+              </div>
+              <div class="relative h-72 sm:h-80 w-full bg-[#08080A] rounded-2xl overflow-hidden border border-white/10">
+                <canvas id="canvas-lab" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FOOTER (CRIMSON RED) ==================== -->
+    <footer class="flow-section min-h-[45vh] bg-[#E10600] text-[#F2EFE9] py-20 px-5 sm:px-10 flex flex-col justify-center">
+      <div class="max-w-7xl mx-auto w-full relative z-30 flex flex-col md:flex-row items-start md:items-end justify-between gap-8">
+        <div>
+          <span class="font-mono-code text-xs uppercase tracking-widest text-white/85 font-bold">CONCLUSION</span>
+          <h2 class="text-3xl sm:text-5xl font-bold tracking-tight mt-2 max-w-2xl leading-tight">
+            First-Year Engineering Math is the <span class="font-serif-italic font-normal text-[#0C0C0E] bg-[#F2EFE9] px-3 py-0.5 rounded-xl inline-block">foundation</span> of modern technology.
+          </h2>
+        </div>
+        <a href="#hero" class="px-6 py-3 rounded-full bg-[#0C0C0E] text-white text-sm font-semibold hover:opacity-90 transition-opacity shadow-xl">
+          Back to Top ↑
+        </a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // ==================== 1. SCROLL-DRIVEN RED SPLINE + CHROME POD ====================
+    const wrapper = document.getElementById('page-wrapper');
+    const svgOverlay = document.getElementById('spline-overlay');
+    const splineMain = document.getElementById('spline-main');
+    const splineUnder = document.getElementById('spline-under');
+    const chromePod = document.getElementById('chrome-pod');
+    let totalPathLen = 0;
+
+    function buildSplinePath() {
+      const w = wrapper.clientWidth;
+      const h = wrapper.scrollHeight;
+      svgOverlay.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svgOverlay.style.height = h + 'px';
+
+      const xR = w * 0.90, xL = w * 0.10, xM = w * 0.50;
+      const points = [
+        [w * 0.82, 110],
+        [xR, h * 0.12],
+        [xL, h * 0.25],
+        [xR, h * 0.39],
+        [xL, h * 0.54],
+        [xR, h * 0.69],
+        [xL, h * 0.83],
+        [xM, h * 0.96]
+      ];
+      let d = `M ${points[0][0]} ${points[0][1]}`;
+      for (let i = 1; i < points.length; i++) {
+        const prev = points[i - 1], curr = points[i];
+        const cy1 = prev[1] + (curr[1] - prev[1]) * 0.55;
+        const cy2 = prev[1] + (curr[1] - prev[1]) * 0.45;
+        d += ` C ${prev[0]} ${cy1}, ${curr[0]} ${cy2}, ${curr[0]} ${curr[1]}`;
+      }
+      splineMain.setAttribute('d', d);
+      splineUnder.setAttribute('d', d);
+      totalPathLen = splineMain.getTotalLength();
+      splineMain.style.strokeDasharray = totalPathLen;
+      splineUnder.style.strokeDasharray = totalPathLen;
+      updateSplineProgress();
+    }
+
+    function updateSplineProgress() {
+      if (!totalPathLen) return;
+      const scrollTop = window.scrollY;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, (scrollTop + window.innerHeight * 0.25) / (maxScroll + window.innerHeight * 0.25)));
+      const drawLen = Math.max(55, totalPathLen * progress);
+
+      splineMain.style.strokeDashoffset = totalPathLen - drawLen;
+      splineUnder.style.strokeDashoffset = totalPathLen - drawLen;
+
+      const pt = splineMain.getPointAtLength(drawLen);
+      const ptPrev = splineMain.getPointAtLength(Math.max(0, drawLen - 6));
+      const angle = Math.atan2(pt.y - ptPrev.y, pt.x - ptPrev.x) * (180 / Math.PI);
+      chromePod.setAttribute('transform', `translate(${pt.x}, ${pt.y}) rotate(${angle})`);
+    }
+
+    window.addEventListener('scroll', updateSplineProgress, { passive: true });
+    window.addEventListener('resize', buildSplinePath);
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('is-visible'); });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal-card').forEach(el => observer.observe(el));
+
+    function prepCanvas(id) {
+      const cv = document.getElementById(id);
+      if (!cv || !cv.parentElement) return null;
+      const rect = cv.parentElement.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return null;
+      const dpr = window.devicePixelRatio || 1;
+      const w = rect.width, h = rect.height;
+      if (cv.width !== Math.floor(w * dpr) || cv.height !== Math.floor(h * dpr)) {
+        cv.width = Math.floor(w * dpr);
+        cv.height = Math.floor(h * dpr);
+      }
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    // ==================== 2. CONTINUOUS AUTO-ANIMATIONS ====================
+    let t = 0;
+    let labW = 0.2, labEpoch = 0, labTick = 0, labPause = 0;
+    const labS = [2, 4, 6], labP = [6, 12, 18];
+
+    function animateAll() {
+      t += 0.024;
+
+      // 0A. Matrix Lab: 3D Rotating Cube Projection via Matrix Multiplication
+      {
+        const c = prepCanvas('canvas-matrix-demo');
+        if (c) {
+          const { ctx, w, h } = c;
+          ctx.clearRect(0, 0, w, h);
+          const ang = t * 0.85;
+          const deg = Math.round(((ang * 180) / Math.PI) % 360);
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+
+          document.getElementById('mat-demo-00').textContent = ca.toFixed(2);
+          document.getElementById('mat-demo-01').textContent = (-sa).toFixed(2);
+          document.getElementById('mat-demo-10').textContent = sa.toFixed(2);
+          document.getElementById('mat-demo-11').textContent = ca.toFixed(2);
+          document.getElementById('mat-demo-angle').textContent = `θ = ${deg}° | det(M) = ${(ca * ca + sa * sa).toFixed(2)}`;
+
+          const verts = [
+            [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+            [-1, -1,  1], [1, -1,  1], [1, 1,  1], [-1, 1,  1]
+          ];
+          const edges = [
+            [0,1],[1,2],[2,3],[3,0],
+            [4,5],[5,6],[6,7],[7,4],
+            [0,4],[1,5],[2,6],[3,7]
+          ];
+          const tilt = 0.45, ct = Math.cos(tilt), st = Math.sin(tilt);
+          const scale = Math.min(w, h) * 0.24;
+          const proj = verts.map(([x, y, z]) => {
+            const rx = x * ca - z * sa;
+            const rz = x * sa + z * ca;
+            const ry = y * ct - rz * st;
+            const fz = y * st + rz * ct + 3.6;
+            const p = 3.2 / fz;
+            return [w * 0.5 + rx * scale * p, h * 0.5 + ry * scale * p];
+          });
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+          ctx.beginPath(); ctx.moveTo(24, h / 2); ctx.lineTo(w - 24, h / 2); ctx.moveTo(w / 2, 16); ctx.lineTo(w / 2, h - 16); ctx.stroke();
+
+          ctx.strokeStyle = '#E10600'; ctx.lineWidth = 2.5;
+          edges.forEach(([a, b]) => {
+            ctx.beginPath(); ctx.moveTo(proj[a][0], proj[a][1]); ctx.lineTo(proj[b][0], proj[b][1]); ctx.stroke();
+          });
+          proj.forEach(([px, py]) => {
+            ctx.fillStyle = '#F2EFE9';
+            ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+      }
+
+      // 0B. Daily Calculus: Live Tangent Line
+      {
+        const c = prepCanvas('canvas-calc-life');
+        if (c) {
+          const { ctx, w, h } = c;
+          ctx.clearRect(0, 0, w, h);
+          const toX = (x) => ((x + 2) / 4) * (w - 48) + 24;
+          const toY = (y) => h / 2 - y * (h * 0.14);
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.beginPath(); ctx.moveTo(24, h / 2); ctx.lineTo(w - 24, h / 2); ctx.stroke();
+
+          ctx.strokeStyle = '#F2EFE9'; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (let i = 0; i <= 100; i++) {
+            const xv = -1.8 + (i / 100) * 3.6;
+            const yv = xv * xv * xv - 2 * xv;
+            if (i === 0) ctx.moveTo(toX(xv), toY(yv)); else ctx.lineTo(toX(xv), toY(yv));
+          }
+          ctx.stroke();
+
+          const x0 = Math.sin(t * 0.85) * 1.45;
+          const y0 = x0 * x0 * x0 - 2 * x0;
+          const slope = 3 * x0 * x0 - 2;
+          document.getElementById('calc-live-readout').textContent = `dy/dx = ${slope.toFixed(2)}`;
+
+          ctx.strokeStyle = '#E10600'; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(toX(x0 - 0.65), toY(y0 - slope * 0.65));
+          ctx.lineTo(toX(x0 + 0.65), toY(y0 + slope * 0.65));
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(toX(x0), toY(y0), 6.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // 1. AI: Neural Network Pulse + Gradient Descent Curve
+      {
+        const c = prepCanvas('canvas-ai');
+        if (c) {
+          const { ctx, w, h } = c;
+          ctx.clearRect(0, 0, w, h);
+
+          const layers = [
+            [[w * 0.10, h * 0.28], [w * 0.10, h * 0.50], [w * 0.10, h * 0.72]],
+            [[w * 0.25, h * 0.22], [w * 0.25, h * 0.41], [w * 0.25, h * 0.60], [w * 0.25, h * 0.78]],
+            [[w * 0.40, h * 0.38], [w * 0.40, h * 0.62]]
+          ];
+          const pulse = (t * 0.7) % 1;
+          for (let l = 0; l < layers.length - 1; l++) {
+            layers[l].forEach(([x1, y1], i) => {
+              layers[l + 1].forEach(([x2, y2], j) => {
+                ctx.strokeStyle = 'rgba(242, 239, 233, 0.2)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+                if ((i + j) % 2 === 0) {
+                  const px = x1 + (x2 - x1) * pulse, py = y1 + (y2 - y1) * pulse;
+                  ctx.fillStyle = '#E10600';
+                  ctx.beginPath(); ctx.arc(px, py, 2.5, 0, Math.PI * 2); ctx.fill();
+                }
+              });
+            });
+          }
+          layers.forEach((layer, li) => {
+            layer.forEach(([nx, ny]) => {
+              ctx.fillStyle = li === 2 ? '#10B981' : '#E10600';
+              ctx.beginPath(); ctx.arc(nx, ny, 6, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1.2; ctx.stroke();
+            });
+          });
+
+          const gx0 = w * 0.50, gw = w * 0.45;
+          const toX = (v) => gx0 + ((v + 0.5) / 4) * gw;
+          const toY = (l) => h - 32 - Math.min(1, l / 6.5) * (h - 64);
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.beginPath(); ctx.moveTo(gx0, h - 32); ctx.lineTo(gx0 + gw, h - 32); ctx.stroke();
+
+          ctx.strokeStyle = '#F2EFE9'; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (let i = 0; i <= 80; i++) {
+            const wt = -0.5 + (i / 80) * 4;
+            const loss = (wt - 2) * (wt - 2);
+            if (i === 0) ctx.moveTo(toX(wt), toY(loss)); else ctx.lineTo(toX(wt), toY(loss));
+          }
+          ctx.stroke();
+
+          const phase = (t * 0.35) % 1;
+          const wt = 2 - 1.6 * Math.exp(-phase * 4.5);
+          const loss = (wt - 2) * (wt - 2);
+          document.getElementById('ai-live-readout').textContent = `w = ${wt.toFixed(2)} | Loss = ${loss.toFixed(2)}`;
+
+          ctx.fillStyle = '#E10600';
+          ctx.beginPath(); ctx.arc(toX(wt), toY(loss), 8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+        }
+      }
+
+      // 2. Robotics: Realistic Metallic 2-Link Industrial Arm
+      {
+        const c = prepCanvas('canvas-robotics');
+        if (c) {
+          const { ctx, w, h } = c;
+          ctx.clearRect(0, 0, w, h);
+
+          const t1Deg = 56 + Math.sin(t * 1.05) * 34;
+          const t2Deg = 46 + Math.cos(t * 1.45) * 52;
+          const t1 = (t1Deg * Math.PI) / 180;
+          const t2 = (t2Deg * Math.PI) / 180;
+
+          const L1 = Math.min(w, h) * 0.36, L2 = Math.min(w, h) * 0.29;
+          const bx = w * 0.42, by = h * 0.82;
+          const j1x = bx + L1 * Math.cos(-t1), j1y = by + L1 * Math.sin(-t1);
+          const ex = j1x + L2 * Math.cos(-(t1 + t2)), ey = j1y + L2 * Math.sin(-(t1 + t2));
+
+          ctx.fillStyle = '#27272A';
+          ctx.fillRect(bx - 30, by, 60, 14);
+          ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+          ctx.beginPath(); ctx.moveTo(20, by + 14); ctx.lineTo(w - 20, by + 14); ctx.stroke();
+
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(-t1);
+          const grad1 = ctx.createLinearGradient(0, -10, 0, 10);
+          grad1.addColorStop(0, '#F4F4F5'); grad1.addColorStop(0.5, '#71717A'); grad1.addColorStop(1, '#27272A');
+          ctx.fillStyle = grad1;
+          ctx.beginPath(); ctx.roundRect(-8, -9, L1 + 16, 18, 9); ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(j1x, j1y);
+          ctx.rotate(-(t1 + t2));
+          const grad2 = ctx.createLinearGradient(0, -7, 0, 7);
+          grad2.addColorStop(0, '#FCA5A5'); grad2.addColorStop(0.5, '#E10600'); grad2.addColorStop(1, '#7F1D1D');
+          ctx.fillStyle = grad2;
+          ctx.beginPath(); ctx.roundRect(-6, -7, L2 + 12, 14, 7); ctx.fill();
+          ctx.restore();
+
+          const vx = -Math.cos(t * 1.05) * 28;
+          const vy = Math.sin(t * 1.45) * 24;
+          ctx.strokeStyle = '#10B981'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + vx, ey + vy); ctx.stroke();
+
+          [[bx, by, 10, '#F2EFE9'], [j1x, j1y, 8, '#F2EFE9'], [ex, ey, 6, '#10B981']].forEach(([x, y, r, col]) => {
+            ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0C0C0E'; ctx.beginPath(); ctx.arc(x, y, r * 0.4, 0, Math.PI * 2); ctx.fill();
+          });
+
+          const c1 = Math.cos(t1), s1 = Math.sin(t1);
+          document.getElementById('mat-r00').textContent = c1.toFixed(2);
+          document.getElementById('mat-r01').textContent = (-s1).toFixed(2);
+          document.getElementById('mat-r10').textContent = s1.toFixed(2);
+          document.getElementById('mat-r11').textContent = c1.toFixed(2);
+          const mx = (100 * Math.cos(t1) + 80 * Math.cos(t1 + t2)).toFixed(0);
+          const my = (100 * Math.sin(t1) + 80 * Math.sin(t1 + t2)).toFixed(0);
+          document.getElementById('rob-live-readout').textContent = `θ₁=${Math.round(t1Deg)}° | (x,y)=(${mx},${my})`;
+          document.getElementById('rob-vel-val').textContent = `${(Math.hypot(vx, vy) * 5.2).toFixed(1)} mm/s`;
+        }
+      }
+
+      // 3. Autonomous Vehicle: Top-Down Highway + LiDAR Rays + Spline Lane Change
+      {
+        const c = prepCanvas('canvas-autonomy');
+        if (c) {
+          const { ctx, w, h } = c;
+          ctx.clearRect(0, 0, w, h);
+
+          const laneTop = h * 0.22, laneBot = h * 0.78, laneMid = h * 0.50;
+          ctx.fillStyle = '#121215';
+          ctx.fillRect(0, laneTop, w, laneBot - laneTop);
+          ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, laneTop); ctx.lineTo(w, laneTop); ctx.moveTo(0, laneBot); ctx.lineTo(w, laneBot); ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(242, 239, 233, 0.45)'; ctx.setLineDash([22, 18]);
+          ctx.lineDashOffset = -(t * 140) % 40;
+          ctx.beginPath(); ctx.moveTo(0, laneMid); ctx.lineTo(w, laneMid); ctx.stroke();
+          ctx.setLineDash([]);
+
+          const obsX = w - ((t * 110) % (w + 140)) + 40;
+          const obsY = h * 0.64;
+          ctx.fillStyle = '#3F3F46';
+          ctx.beginPath(); ctx.roundRect(obsX - 28, obsY - 14, 56, 28, 6); ctx.fill();
+          ctx.strokeStyle = '#E10600'; ctx.lineWidth = 1.5;
+          ctx.strokeRect(obsX - 34, obsY - 20, 68, 40);
+
+          const distToObs = obsX - w * 0.24;
+          const avoid = distToObs > -60 && distToObs < 230 ? Math.exp(-Math.pow((distToObs - 75) / 85, 2)) : 0;
+          const egoX = w * 0.24;
+          const egoY = h * 0.64 - avoid * (h * 0.28);
+
+          ctx.strokeStyle = '#10B981'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(egoX + 28, egoY);
+          ctx.bezierCurveTo(egoX + 90, egoY, egoX + 140, h * 0.36, egoX + 230, h * 0.36);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          for (let a = -0.55; a <= 0.55; a += 0.11) {
+            const rayLen = 145 + Math.sin(t * 4 + a * 5) * 12;
+            const rx = egoX + Math.cos(a) * rayLen;
+            const ry = egoY + Math.sin(a) * rayLen;
+            ctx.strokeStyle = 'rgba(225, 6, 0, 0.35)'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(egoX + 10, egoY); ctx.lineTo(rx, ry); ctx.stroke();
+          }
+
+          ctx.save();
+          ctx.translate(egoX, egoY);
+          const steerAngle = -avoid * 0.14 * Math.cos((distToObs - 75) / 60);
+          ctx.rotate(steerAngle);
+          ctx.fillStyle = '#F2EFE9';
+          ctx.beginPath(); ctx.roundRect(-30, -15, 60, 30, 8); ctx.fill();
+          ctx.fillStyle = '#E10600';
+          ctx.beginPath(); ctx.roundRect(-10, -11, 26, 22, 4); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(4, 0, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          const spd = Math.round(74 - avoid * 14);
+          document.getElementById('auto-live-readout').textContent = `v = ${spd} km/h | ${avoid > 0.25 ? 'AVOIDING OBSTACLE' : 'CRUISE CLEAR'}`;
+        }
+      }
+
+      // 4. Jacobian: Live Deforming 3x3 Mesh
+      {
+        const x = Math.cos(t * 0.75) * 1.05;
+        const y = Math.sin(t * 0.75) * 0.85;
+        const j00 = 2 * x, j01 = -2 * y, j10 = 2 * y, j11 = 2 * x;
+        const det = j00 * j11 - j01 * j10;
+        document.getElementById('jac-m00').textContent = j00.toFixed(1);
+        document.getElementById('jac-m01').textContent = j01.toFixed(1);
+        document.getElementById('jac-m10').textContent = j10.toFixed(1);
+        document.getElementById('jac-m11').textContent = j11.toFixed(1);
+        document.getElementById('jac-live-readout').textContent = `det(J) = ${det.toFixed(2)}×`;
+
+        const c = prepCanvas('canvas-jacobian');
+        if (c) {
+          const { ctx, w, h } = c;
+          ctx.clearRect(0, 0, w, h);
+          const cx = w / 2, cy = h / 2, sc = 24;
+
+          ctx.strokeStyle = 'rgba(225, 6, 0, 0.85)';
+          ctx.lineWidth = 1.8;
+          for (let gx = -1; gx <= 1; gx += 0.5) {
+            ctx.beginPath();
+            for (let gy = -1; gy <= 1; gy += 0.5) {
+              const px = cx + (j00 * gx + j01 * gy) * sc;
+              const py = cy - (j10 * gx + j11 * gy) * sc;
+              if (gy === -1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+          for (let gy = -1; gy <= 1; gy += 0.5) {
+            ctx.beginPath();
+            for (let gx = -1; gx <= 1; gx += 0.5) {
+              const px = cx + (j00 * gx + j01 * gy) * sc;
+              const py = cy - (j10 * gx + j11 * gy) * sc;
+              if (gx === -1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+        }
+      }
+
+      // 5. Practical Solar AI Lab: Auto-Converging P = 3S
+      {
+        labTick++;
+        if (labTick % 18 === 0) {
+          if (Math.abs(labW - 3.0) > 0.015 && labEpoch < 24) {
+            let grad = 0;
+            labS.forEach((si, i) => { grad += si * (labW * si - labP[i]); });
+            grad = (2 / labS.length) * grad;
+            labW = labW - 0.02 * grad;
+            labEpoch++;
+          } else {
+            labPause++;
+            if (labPause > 8) { labW = 0.2; labEpoch = 0; labPause = 0; }
+          }
+        }
+
+        const rowsEl = document.getElementById('lab-matrix-rows');
+        let mse = 0, html = '';
+        labS.forEach((si, i) => {
+          const pi = labP[i], pred = labW * si, err = pred - pi;
+          mse += err * err;
+          html += `<div class="flex justify-between py-0.5 border-b border-white/5">
+            <span>[${si}]</span><span>[${pi}]</span>
+            <span class="text-[#E10600] font-bold">${pred.toFixed(2)}</span>
+            <span class="${Math.abs(err) < 0.15 ? 'text-emerald-400' : 'text-amber-400'}">${err.toFixed(2)}</span>
+          </div>`;
+        });
+        rowsEl.innerHTML = html;
+        mse /= labS.length;
+        document.getElementById('lab-epoch-val').textContent = labEpoch;
+        document.getElementById('lab-w-val').textContent = labW.toFixed(3);
+        document.getElementById('lab-mse-val').textContent = mse.toFixed(2);
+        document.getElementById('lab-status').textContent = Math.abs(labW - 3.0) < 0.03 ? '✓ CONVERGED (w = 3.0)' : '● TRAINING';
+
+        const c = prepCanvas('canvas-lab');
+        if (c) {
+          const { ctx, w, h } = c;
+          ctx.clearRect(0, 0, w, h);
+          const pad = 34;
+          const toX = (s) => pad + (s / 7) * (w - pad * 2);
+          const toY = (p) => h - pad - (p / 21) * (h - pad * 2);
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+          ctx.beginPath(); ctx.moveTo(pad, h - pad); ctx.lineTo(w - pad, h - pad); ctx.moveTo(pad, 20); ctx.lineTo(pad, h - pad); ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+          ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(toX(0), toY(0)); ctx.lineTo(toX(6.6), toY(19.8)); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = '#E10600'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(toX(0), toY(0)); ctx.lineTo(toX(6.6), toY(labW * 6.6)); ctx.stroke();
+
+          labS.forEach((si, i) => {
+            const pi = labP[i], py = labW * si;
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.7)'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(toX(si), toY(pi)); ctx.lineTo(toX(si), toY(py)); ctx.stroke();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath(); ctx.arc(toX(si), toY(pi), 6, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+      }
+
+      requestAnimationFrame(animateAll);
+    }
+
+    window.addEventListener('load', () => {
+      buildSplinePath();
+      requestAnimationFrame(animateAll);
+    });
+  </script>
+</body>
+</html>
